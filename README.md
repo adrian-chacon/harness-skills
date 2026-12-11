@@ -89,7 +89,11 @@ To add your own rules to every `AGENTS.md` the `harness` skill generates, put th
 node scripts/validate.mjs
 ```
 
-It checks the portable `SKILL.md` format, that every cited asset exists, and that templates and scripts shared by two skills are identical. Test cases live in `evals/`.
+It checks the portable `SKILL.md` format, that every cited asset exists, and that templates and scripts shared by two skills are identical. Test cases live in `evals/`. To run them with and without the plugin (real, billed model runs):
+
+```bash
+claude plugin eval . --scaffold --allow-tools Write Edit Bash
+```
 
 ## Author
 

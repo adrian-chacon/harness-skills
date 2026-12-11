@@ -1,6 +1,6 @@
 {
   "name": "harness",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Set up a repository so any coding agent can work in it, and keep that setup honest: AGENTS.md, per-area guides, specs, a check script and a read-only audit.",
   "author": {
     "name": "Adrián Chacón",

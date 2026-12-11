@@ -2,3 +2,5 @@ schema_version: "1.1"
 name: primera-area-construida
 expected_outcome: |
   Guía y spec del área turnos creados en el mismo cambio, con su fila en la tabla; la decisión de SQLite reemplaza su «Por decidir»; el proveedor de WhatsApp figura como sin comprobar; la barrera en verde.
+context:
+  scaffold_script: place-files.sh

@@ -4,7 +4,7 @@ description: "Runs the harness check of the current repo and explains each probl
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (scripts/check-harness.mjs)."
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Harness: run the check

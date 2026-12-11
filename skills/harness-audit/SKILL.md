@@ -4,7 +4,7 @@ description: "Measures how well a repository supports a coding agent and reports
 license: MIT
 compatibility: "Requires Node.js 18+. Uses git history when the repository has it; works without it."
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Harness: audit

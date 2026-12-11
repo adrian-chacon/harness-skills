@@ -4,7 +4,7 @@ description: "Sets up a repository's agent harness from scratch: AGENTS.md as th
 license: MIT
 compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Harness: set up a repository for agents
@@ -63,11 +63,18 @@ These seven. If the request already answers one, do not ask it again. "I don't k
 - `reviewed:` in a spec is the date it was last written (today, when you create it).
 - If a file `preferences.local.md` sits next to this `SKILL.md`, add its rules to the "Always" section of the generated `AGENTS.md`, translated. It holds the personal defaults of whoever installed the skill.
 - Do not create area folders, empty guides, specs for future areas or tool configuration nobody asked for: they are born with the code.
+- If a step is refused (a shell copy of the script, a write under `.claude/`), do it with the file tools instead. If it is still refused, finish everything else, do not leave `AGENTS.md` citing files that were not written, and tell the owner exactly what is missing and the command that completes it.
 - Hook the check into the command that validates the repo, if one exists (a script in `package.json`, a `Makefile` target, a CI step). If there is none, it stays a separate command in `AGENTS.md` → "Commands". The check needs Node; if the project's CI will not have it, say so in the report.
 
 ## 4. If the repo already has code
 
-Run `node scripts/check-harness.mjs --areas`. Every folder it lists needs a guide and a spec before the check can pass: write them following the `harness-catchup` skill, or, if it is not installed, declare in the report that the harness is incomplete and why.
+Run `node scripts/check-harness.mjs --areas`. Every folder it lists needs a guide and a spec, and the setup is not finished until it has them. For each folder, read its code and write:
+
+- the guide `.claude/rules/<area>.md` from `assets/area-rule.md`: the area's `paths:` glob and only what must be known before editing. Limit: 60 lines.
+- the spec `docs/specs/<area>.md` from `assets/spec-area.md`: how it works today, with its files. Almost everything here comes from the code, so almost every line ends with "(inferred)" and the spec stays `draft`. Each invariant ends with "(enforced by `path`)" or "(not enforced)".
+- its row in the "Area guides" table of `AGENTS.md`.
+
+A folder that is not a product area (an entry point that only starts the app, loose utilities, generated files) gets no guide: declare it in `AGENTS.md` with `<!-- harness:no-guide path/ -->`.
 
 ## 5. Run the check and deliver
 

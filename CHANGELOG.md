@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.2
+
+- `harness` finishes the job on a repo that already has code: it writes the guide and spec of every area itself instead of handing over to another skill.
+- `harness-catchup` sends a repo without a harness to `harness` and stops there.
+- `harness` says what to do when a write or a copy is refused, instead of leaving the setup half done.
+- The eval case for a newly built area ships its starting repo, so `claude plugin eval` can run all three cases.
+
 ## 1.2.1
 
 - Installable as a Claude Code plugin: `.claude-plugin/plugin.json` and a single-plugin marketplace in this repo.

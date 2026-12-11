@@ -4,14 +4,14 @@ description: "Repairs the harness of a repo that already has code: finds folders
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (AGENTS.md and scripts/check-harness.mjs)."
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Harness: catch up a repo that already has code
 
 The check script proves the harness is well-formed. It cannot prove that what is written is true. This skill does both passes: what is missing, and what is no longer true.
 
-If the repo has no `AGENTS.md` or no `scripts/check-harness.mjs`, it has no harness yet: set it up with the `harness` skill first.
+If the repo has no `AGENTS.md` or no `scripts/check-harness.mjs`, it has no harness yet and this skill cannot create one. Switch to the `harness` skill and follow it to the end: it sets the harness up and, in a repo that already has code, also writes the guide and spec of every area. There is nothing left for this skill to do afterwards.
 
 ## The rule that outranks everything else
 
