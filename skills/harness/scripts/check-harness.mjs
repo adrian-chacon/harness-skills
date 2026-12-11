@@ -1,6 +1,7 @@
 // Harness check: the agent rules, the per-area guides and the specs are still healthy.
 // Usage: node scripts/check-harness.mjs            exits 0 when clean, 1 when there are problems
 //        node scripts/check-harness.mjs --areas    lists folders with code and no guide (never fails)
+//        node scripts/check-harness.mjs --audit    prints measurements as JSON, with or without a harness (never fails)
 //        --root <folder>                           checks another folder instead of the script's repo
 // No dependencies: Node only. What it guards and why: AGENTS.md → "How this harness grows".
 import fs from 'node:fs'
@@ -12,7 +13,7 @@ export const LIMITS = { agents: 120, claude: 30, rule: 60, spec: 350 }
 
 // Extensions that count as code when looking for areas without a guide.
 const CODE =
-  /\.(?:[cm]?[jt]sx?|py|go|rs|rb|php|java|kt|swift|cs|c|cc|cpp|h|hpp|vue|svelte|astro|sql|ex|exs|dart|scala)$/
+  /\.(?:[cm]?[jt]sx?|py|go|rs|rb|php|java|kt|swift|cs|c|cc|cpp|h|hpp|vue|svelte|astro|sql|ex|exs|dart|scala|css|scss|sass|less|html?|sh)$/
 const IS_TEST = /(?:^|\/)(?:tests?|__tests__|spec|e2e)\/|[._](?:test|spec)\.[^/]+$|(?:^|\/)test_[^/]+$/
 // Folders that group areas: the area is the subfolder (`src/billing/`), not the folder itself.
 const CONTAINERS = new Set(['src', 'app', 'apps', 'packages', 'services', 'internal', 'cmd', 'lib', 'pkg', 'crates', 'modules']) // prettier-ignore
@@ -110,8 +111,8 @@ export function citedPaths(text, roots) {
   return [...paths]
 }
 
-// Folders with code that no guide covers. Returns [{ area, files }].
-export function areasWithoutGuide(files, ruleGlobs, exempt) {
+// Folders with code, grouped by area. Returns Map(area → files).
+export function areasOf(files) {
   const byArea = new Map()
   for (const f of files) {
     if (!CODE.test(f) || IS_TEST.test(f)) continue
@@ -125,8 +126,13 @@ export function areasWithoutGuide(files, ruleGlobs, exempt) {
     if (!byArea.has(area)) byArea.set(area, [])
     byArea.get(area).push(f)
   }
+  return byArea
+}
+
+// Folders with code that no guide covers. Returns [{ area, files }].
+export function areasWithoutGuide(files, ruleGlobs, exempt) {
   const missing = []
-  for (const [area, list] of byArea) {
+  for (const [area, list] of areasOf(files)) {
     if (exempt.some((e) => area.startsWith(e.endsWith('/') ? e : `${e}/`))) continue
     if (ruleGlobs.some((g) => matching(g, list).length > 0)) continue
     missing.push({ area, files: list.length })
@@ -143,7 +149,7 @@ export function check(root) {
 
   // 1. A single source of rules.
   if (!exists('AGENTS.md'))
-    return { problems: ['AGENTS.md: missing. It is the single source of rules; create or restore it.'], missing: [] } // prettier-ignore
+    return { problems: ['AGENTS.md: missing. This repo has no harness: set it up with the harness skill, or restore the file if it was deleted.'], missing: [] } // prettier-ignore
   const agents = read('AGENTS.md')
   if (lines(agents) > LIMITS.agents)
     problems.push(`AGENTS.md: ${lines(agents)} lines, limit ${LIMITS.agents}. Move whatever belongs to one area into its guide in .claude/rules/ or its spec.`) // prettier-ignore
@@ -233,10 +239,122 @@ export function check(root) {
   return { problems: [...new Set(problems)], missing }
 }
 
+// Commit subjects that read as a correction. A rough signal of rework, not a measure.
+const FIX = /\b(fix(es|ed)?|bug|hotfix|revert|regression|arregl\w*|corrig\w*|correcci[oó]n)\b/i
+const OTHER_RULES = /^(CLAUDE\.md|AGENT\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|\.github\/copilot-instructions\.md|\.cursor\/rules\/.+)$/
+
+// Measurements for the harness-audit skill. Works with or without a harness, with or without git.
+export function audit(root) {
+  const files = listFiles(root)
+  const read = (rel) => {
+    try {
+      return fs.readFileSync(path.join(root, rel), 'utf8')
+    } catch {
+      return ''
+    }
+  }
+  const lines = (text) => (text ? text.replace(/\n$/, '').split('\n').length : 0)
+  const git = (args) => {
+    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return r.status === 0 ? r.stdout : null
+  }
+  const hasGit = (git(['rev-parse', '--is-inside-work-tree']) || '').trim() === 'true'
+  const commits = hasGit ? Number((git(['rev-list', '--count', 'HEAD']) || '0').trim()) : null
+  const hasHarness = files.includes('AGENTS.md')
+  const agents = read('AGENTS.md')
+  const exempt = [...agents.matchAll(/<!--\s*harness:no-guide\s+([^>]*?)\s*-->/g)].flatMap((m) => m[1].split(/\s+/)) // prettier-ignore
+
+  const rules = files
+    .filter((f) => /^\.claude\/rules\/[^/]+\.md$/.test(f))
+    .map((f) => {
+      const text = read(f)
+      const fm = frontmatter(text)
+      const spec = (/docs\/specs\/[A-Za-z0-9_-]+\.md/.exec(text) || [])[0] || null
+      return { path: f, lines: lines(text), globs: fm && Array.isArray(fm.paths) ? fm.paths : [], spec }
+    })
+  const specInfo = (spec) => {
+    if (!spec || !files.includes(spec)) return null
+    const text = read(spec)
+    const fm = frontmatter(text) || {}
+    const body = text.replace(/^---[\s\S]*?---/, '')
+    return {
+      path: spec,
+      lines: lines(text),
+      status: fm.status || null,
+      reviewed: typeof fm.reviewed === 'string' ? fm.reviewed : null,
+      openMarkers: (body.match(new RegExp(UNCONFIRMED.source, 'gi')) || []).length,
+    }
+  }
+
+  // Code files in the repo root are the whole product in a one-file app: the audit counts them as an area.
+  const byArea = areasOf(files)
+  const rootCode = files.filter((f) => !f.includes('/') && CODE.test(f) && !IS_TEST.test(f) && !/\.config\.|^\./.test(f)) // prettier-ignore
+  if (rootCode.length) byArea.set('./', rootCode)
+
+  const areas = []
+  for (const [area, list] of byArea) {
+    const codeLines = list.reduce((n, f) => n + lines(read(f)), 0)
+    const guides = rules.filter((r) => r.globs.some((g) => matching(g, list).length > 0))
+    const areaSpecs = [...new Set(guides.map((r) => r.spec).filter(Boolean))].map(specInfo).filter(Boolean)
+    const docLines = guides.reduce((n, r) => n + r.lines, 0) + areaSpecs.reduce((n, s) => n + s.lines, 0)
+    const oldestReview = areaSpecs.map((s) => s.reviewed).filter(Boolean).sort()[0] || null
+    const entry = {
+      area,
+      codeFiles: list.length,
+      codeLines,
+      declaredNoGuide: exempt.some((e) => area.startsWith(e.endsWith('/') ? e : `${e}/`)),
+      guides: guides.map((r) => ({ path: r.path, lines: r.lines })),
+      specs: areaSpecs,
+      // Lines an agent reads to learn the area: its documents if they exist, otherwise all of its code.
+      linesToLearn: guides.length ? docLines : codeLines,
+      history: null,
+    }
+    if (hasGit && commits > 0) {
+      const log = (git(['log', '--format=%cs%x09%s', '--', ...(area === './' ? list : [area])]) || '').split('\n').filter(Boolean) // prettier-ignore
+      const since = oldestReview ? log.filter((l) => l.slice(0, 10) > oldestReview) : null
+      entry.history = {
+        commits: log.length,
+        lastChange: log.length ? log[0].slice(0, 10) : null,
+        correctionCommits: log.filter((l) => FIX.test(l.slice(11))).length,
+        commitsSinceSpecReview: since ? since.length : null,
+      }
+    }
+    areas.push(entry)
+  }
+  areas.sort((a, b) => a.area.localeCompare(b.area))
+
+  const specs = files.filter((f) => /^docs\/specs\/[^/]+\.md$/.test(f)).map(specInfo)
+  return {
+    root: path.basename(root),
+    hasHarness,
+    git: hasGit ? { commits } : null,
+    alwaysLoaded: { 'AGENTS.md': lines(agents), 'CLAUDE.md': lines(read('CLAUDE.md')) },
+    otherInstructionFiles: files.filter((f) => OTHER_RULES.test(f) && !(hasHarness && f === 'CLAUDE.md')),
+    checkProblems: hasHarness ? check(root).problems : null,
+    specs: {
+      total: specs.length,
+      draft: specs.filter((s) => s.status === 'draft').length,
+      current: specs.filter((s) => s.status === 'current').length,
+      openMarkers: specs.reduce((n, s) => n + s.openMarkers, 0),
+    },
+    totals: {
+      areas: areas.length,
+      areasWithoutGuide: areas.filter((a) => !a.guides.length && !a.declaredNoGuide).length,
+      codeLines: areas.reduce((n, a) => n + a.codeLines, 0),
+      codeLinesWithoutGuide: areas.filter((a) => !a.guides.length && !a.declaredNoGuide).reduce((n, a) => n + a.codeLines, 0),
+    },
+    areas,
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const i = args.indexOf('--root')
   const root = path.resolve(i >= 0 ? args[i + 1] : path.join(path.dirname(fileURLToPath(import.meta.url)), '..')) // prettier-ignore
+  if (args.includes('--audit')) {
+    console.log(JSON.stringify(audit(root), null, 2))
+    process.exit(0)
+  }
   if (args.includes('--areas')) {
     const files = listFiles(root)
     const globs = files

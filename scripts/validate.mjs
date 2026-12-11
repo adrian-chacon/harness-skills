@@ -28,15 +28,18 @@ for (const dir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(root,
     if (fs.existsSync(path.join(root, dir, m[1].split('/')[0])) && !fs.existsSync(path.join(root, dir, m[1]))) problems.push(`${dir}: cites ${m[1]}, which is not in the skill`)
 }
 
-// Templates shipped by more than one skill must stay identical.
+// Templates and scripts shipped by more than one skill must stay identical.
 const seen = new Map()
 for (const dir of fs.readdirSync(root)) {
-  const assets = path.join(root, dir, 'assets')
-  if (!fs.existsSync(assets)) continue
-  for (const f of fs.readdirSync(assets)) {
-    const body = fs.readFileSync(path.join(assets, f), 'utf8')
-    if (seen.has(f) && seen.get(f).body !== body) problems.push(`assets/${f} differs between ${seen.get(f).dir} and ${dir}`)
-    else seen.set(f, { dir, body })
+  for (const sub of ['assets', 'scripts']) {
+    const folder = path.join(root, dir, sub)
+    if (!fs.existsSync(folder)) continue
+    for (const f of fs.readdirSync(folder)) {
+      const body = fs.readFileSync(path.join(folder, f), 'utf8')
+      const key = `${sub}/${f}`
+      if (seen.has(key) && seen.get(key).body !== body) problems.push(`${key} differs between ${seen.get(key).dir} and ${dir}`)
+      else seen.set(key, { dir, body })
+    }
   }
 }
 

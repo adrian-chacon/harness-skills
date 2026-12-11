@@ -1,10 +1,10 @@
 # harness-skills
 
-Four agent skills that set up a repository so any coding agent can work in it, and keep that setup honest as the code grows.
+Five agent skills that set up a repository so any coding agent can work in it, and keep that setup honest as the code grows.
 
 A *harness* is what an agent reads before touching a repo: one file of rules, a short guide per area of code, a spec per area that says how it works today, and a check script that fails when those drift apart.
 
-The idea behind all four skills: **a harness is filled only from what the owner said and what is already built.** What nobody decided is written "TBD". What was read off the code is marked "(inferred)" until the owner confirms it. Nothing is made up.
+The idea behind all of them: **a harness is filled only from what the owner said and what is already built.** What nobody decided is written "TBD". What was read off the code is marked "(inferred)" until the owner confirms it. Nothing is made up.
 
 ## The skills
 
@@ -13,6 +13,7 @@ The idea behind all four skills: **a harness is filled only from what the owner 
 | `harness` | Starting a new or empty repo | Asks seven questions and creates `AGENTS.md`, `CLAUDE.md`, two base specs, a pending folder and `scripts/check-harness.mjs` |
 | `harness-area` | An area of code was just built | Writes its guide (`.claude/rules/<area>.md`) and spec (`docs/specs/<area>.md`) and registers it in `AGENTS.md` |
 | `harness-catchup` | A repo already has code, or the docs fell behind | Drafts what is missing and checks existing guides and specs against the code |
+| `harness-audit` | You want to know how blind an agent is in a repo, with or without a harness | Reports areas without a guide, how much code an agent must read to learn them, written claims that no longer match the code, and rules that live only in comments. Changes nothing |
 | `harness-check` | Before delivering, or when the check fails | Runs the check and explains each problem, changing nothing |
 
 ## What ends up in your repo
@@ -28,7 +29,7 @@ docs/pending/                one file per pending item
 scripts/check-harness.mjs    the check
 ```
 
-`node scripts/check-harness.mjs` exits 1 when, among other things, a folder with code has no guide, a document cites a path that does not exist, a rule is written in two places, or a spec is marked `current` while still carrying "TBD" or "(inferred)". It checks that the harness is well-formed, not that what is written is true; `harness-catchup` does that second pass.
+`node scripts/check-harness.mjs` exits 1 when, among other things, a folder with code has no guide, a document cites a path that does not exist, a rule is written in two places, or a spec is marked `current` while still carrying "TBD" or "(inferred)". It checks that the harness is well-formed, not that what is written is true; `harness-audit` measures that and `harness-catchup` repairs it.
 
 ## Requirements
 
@@ -63,7 +64,7 @@ To add your own rules to every `AGENTS.md` the `harness` skill generates, put th
 node scripts/validate.mjs
 ```
 
-It checks the portable `SKILL.md` format, that every cited asset exists, and that templates shared by two skills are identical. Test cases live in `evals/`.
+It checks the portable `SKILL.md` format, that every cited asset exists, and that templates and scripts shared by two skills are identical. Test cases live in `evals/`.
 
 ## License
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New skill `harness-audit`: a read-only report on how well a repo supports an agent, with or without a harness.
+- `check-harness.mjs --audit` prints the measurements as JSON: areas, lines to learn each one, open markers, and commits since each spec was reviewed.
+- `harness-check` no longer points a repo without a harness to `harness-catchup`.
+
 ## 1.0.0
 
 - Four self-contained skills: `harness`, `harness-area`, `harness-catchup`, `harness-check`.

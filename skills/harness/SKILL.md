@@ -4,12 +4,12 @@ description: "Sets up a repository's agent harness from scratch: AGENTS.md as th
 license: MIT
 compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Harness: set up a repository for agents
 
-A harness is what an agent reads before working in a repo. This skill creates it minimal; it then grows together with the code (sibling skills: `harness-area` for a newly built area, `harness-catchup` for a repo that already has code, `harness-check` to run the check).
+A harness is what an agent reads before working in a repo. This skill creates it minimal; it then grows together with the code (sibling skills: `harness-area` for a newly built area, `harness-catchup` to repair a repo that already has code, `harness-audit` to measure without changing anything, `harness-check` to run the check).
 
 ## The rule that outranks everything else
 

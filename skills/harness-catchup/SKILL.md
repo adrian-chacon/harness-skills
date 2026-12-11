@@ -1,10 +1,10 @@
 ---
 name: harness-catchup
-description: "Audits and repairs the harness of a repo that already has code: finds folders with code and no guide or spec, checks existing guides and specs against what the code does today, and drafts what is missing with every inference marked. Use when the user says 'catch up this repo', 'audit the harness', 'are the agent docs still right?', 'the specs are out of date', or after a stretch of work where the documents were not kept up."
+description: "Repairs the harness of a repo that already has code: finds folders with code and no guide or spec, checks existing guides and specs against what the code does today, and drafts what is missing with every inference marked. Use when the user says 'catch up this repo', 'bring the agent docs up to date', 'fix the specs', 'the specs are out of date', or after a stretch of work where the documents were not kept up."
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (AGENTS.md and scripts/check-harness.mjs)."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Harness: catch up a repo that already has code
