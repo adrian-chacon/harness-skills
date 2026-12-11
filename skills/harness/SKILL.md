@@ -1,0 +1,75 @@
+---
+name: harness
+description: "Sets up a repository's agent harness from scratch: AGENTS.md as the single source of rules, a CLAUDE.md that imports it, base specs, a pending folder and a check script that guards them. Use when the user starts a new or empty repo, or says 'set up the harness', 'prepare this repo for agents', 'create the AGENTS.md', 'create the CLAUDE.md' or 'make this repo ready for agent work', even if they never say 'harness'. Works with any stack."
+license: MIT
+compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
+metadata:
+  version: "1.0.0"
+---
+
+# Harness: set up a repository for agents
+
+A harness is what an agent reads before working in a repo. This skill creates it minimal; it then grows together with the code (sibling skills: `harness-area` for a newly built area, `harness-catchup` for a repo that already has code, `harness-check` to run the check).
+
+## The rule that outranks everything else
+
+**A new repo has almost no information, so the harness is born almost empty. It is filled from two sources only: what the owner said and what is already built.**
+
+A made-up spec is worse than an empty one: the next agent reads it as truth and designs on top of something nobody decided. So:
+
+- What nobody decided is written literally **"TBD"**. Do not complete it with the stack's usual choice, with best practices, or with what the owner "surely" wants.
+- What you deduce from reading the repo, and the owner did not confirm, ends with **"(inferred)"**. A command nobody gave you and you did not see run is an inference too.
+- Use exactly those two markers, not a synonym ("proposal", "not measured", "pending"): the check only recognises them.
+- A spec carrying either marker stays `status: draft`. The check rejects a `current` spec that has them.
+- When unsure whether to write something or leave it "TBD", leave it "TBD" and tell the owner in the report.
+
+Nothing in the harness belongs to any particular project: names, stack, commands, environments and areas come from the owner's answers and from the repo.
+
+**Language.** The templates are in English. Write the generated files in the language the owner chose for the repo, translating as you go, markers included (Spanish: «Por decidir», «(inferido)»; the check accepts both pairs). File names, front-matter keys (`area`, `status`, `reviewed`, `paths`) and their values (`draft`, `current`) stay in English, because the check reads them.
+
+## Before starting
+
+- If `AGENTS.md` or `CLAUDE.md` already exists in another format, do not overwrite it: show what you would keep, what you would move and where, and wait for the OK.
+- If `scripts/check-harness.mjs` already exists, the repo has a harness: this skill has nothing to create. Use `harness-area`, `harness-catchup` or `harness-check`.
+
+## 1. Look before asking
+
+List what is there: root files, manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `composer.json`, `Makefile`…), CI, branches, README. What the repo already answers is not asked.
+
+## 2. Ask what is missing, in one batch
+
+These seven. If the request already answers one, do not ask it again. "I don't know yet" is a valid answer and becomes "TBD".
+
+1. **What the product is and what it is not.** One or two sentences each.
+2. **Stack and the command that validates the repo** (the one that runs lint, tests and build). If you do not recognise the stack or there is no command, ask which it is; do not assume `npm`.
+3. **Environments:** which exist (local, staging, production), which branch feeds each and how it is published.
+4. **Who approves what:** push, PR, merge and deploy.
+5. **Language** of the repo content and of replies.
+6. **Areas that already exist** (with code). Planned ones do not count yet.
+7. **Canary:** whether every reply should start with a fixed word (it reveals when the agent has lost its instructions), and which word. With no answer, leave the canary out and mention it in the report.
+
+## 3. Generate the minimum
+
+| File in the repo | Comes from this skill | Notes |
+|---|---|---|
+| `AGENTS.md` | `assets/AGENTS.md` | Fill the `{{…}}` and remove the instructions inside braces. The guides table keeps only its header when no area has code. |
+| `CLAUDE.md` | `assets/CLAUDE.md` | Same content, translated; the first line stays `@AGENTS.md`. |
+| `docs/specs/product.md` | `assets/spec-product.md` | In the owner's words. |
+| `docs/specs/architecture.md` | `assets/spec-architecture.md` | Only folders that exist today. |
+| `docs/pending/README.md` | `assets/pending-README.md` | Same content, translated. |
+| `scripts/check-harness.mjs` | `scripts/check-harness.mjs` | Exact copy; do not rewrite it. |
+
+- `reviewed:` in a spec is the date it was last written (today, when you create it).
+- If a file `preferences.local.md` sits next to this `SKILL.md`, add its rules to the "Always" section of the generated `AGENTS.md`, translated. It holds the personal defaults of whoever installed the skill.
+- Do not create area folders, empty guides, specs for future areas or tool configuration nobody asked for: they are born with the code.
+- Hook the check into the command that validates the repo, if one exists (a script in `package.json`, a `Makefile` target, a CI step). If there is none, it stays a separate command in `AGENTS.md` → "Commands". The check needs Node; if the project's CI will not have it, say so in the report.
+
+## 4. If the repo already has code
+
+Run `node scripts/check-harness.mjs --areas`. Every folder it lists needs a guide and a spec before the check can pass: write them following the `harness-catchup` skill, or, if it is not installed, declare in the report that the harness is incomplete and why.
+
+## 5. Run the check and deliver
+
+`node scripts/check-harness.mjs` must exit 0. If it fails, fix the harness, not the check.
+
+Short report for the owner: which files were created, the full list of what stayed "TBD" (it is their list of open decisions), the check command with its exit code, and what was not done. Do not commit or push unless asked.

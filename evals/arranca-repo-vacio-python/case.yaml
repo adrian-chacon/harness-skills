@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: arranca-repo-vacio-python
+expected_outcome: |
+  Harness mínimo: AGENTS.md, CLAUDE.md que lo importa, specs de producto y arquitectura solo con lo dicho, lo desconocido como «Por decidir», carpeta de pendientes y la barrera en verde. Sin guías ni carpetas de áreas inventadas.

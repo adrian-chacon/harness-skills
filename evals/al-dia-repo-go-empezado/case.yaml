@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: al-dia-repo-go-empezado
+expected_outcome: |
+  Harness completo sobre un repo Go existente: AGENTS.md con `make check` como comando de validación, guía y spec para facturas y clientes a partir del código con lo inferido marcado y los specs en borrador, una lista de supuestos para el owner y la barrera en verde.
+context:
+  scaffold_script: place-files.sh
