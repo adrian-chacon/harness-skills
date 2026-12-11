@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Installable as a Claude Code plugin: `.claude-plugin/plugin.json` and a single-plugin marketplace in this repo.
+
 ## 1.2.0
 
 - Guides and specs point to the code for values instead of copying them.

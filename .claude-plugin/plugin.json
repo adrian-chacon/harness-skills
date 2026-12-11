@@ -1,0 +1,13 @@
+{
+  "name": "harness",
+  "version": "1.2.1",
+  "description": "Set up a repository so any coding agent can work in it, and keep that setup honest: AGENTS.md, per-area guides, specs, a check script and a read-only audit.",
+  "author": {
+    "name": "Adrián Chacón",
+    "url": "https://adrianchacon.com"
+  },
+  "homepage": "https://github.com/adrian-chacon/harness-skills",
+  "repository": "https://github.com/adrian-chacon/harness-skills",
+  "license": "MIT",
+  "keywords": ["harness", "agents-md", "agent-skills", "specs", "documentation", "audit"]
+}

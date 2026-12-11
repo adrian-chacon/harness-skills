@@ -43,6 +43,18 @@ for (const dir of fs.readdirSync(root)) {
   }
 }
 
+// The plugin manifest and every skill carry the same version.
+const manifest = path.join(root, '..', '.claude-plugin', 'plugin.json')
+if (fs.existsSync(manifest)) {
+  const version = JSON.parse(fs.readFileSync(manifest, 'utf8')).version
+  for (const dir of fs.readdirSync(root)) {
+    const file = path.join(root, dir, 'SKILL.md')
+    if (!fs.existsSync(file)) continue
+    const v = (/^\s+version:\s*"([^"]+)"/m.exec(fs.readFileSync(file, 'utf8')) || [])[1]
+    if (v !== version) problems.push(`${dir}: version ${v} differs from plugin.json (${version})`)
+  }
+}
+
 for (const p of problems) console.error(p)
 console.log(`validate: ${problems.length} problem(s)`)
 process.exit(problems.length ? 1 : 0)

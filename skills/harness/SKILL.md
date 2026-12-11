@@ -4,7 +4,7 @@ description: "Sets up a repository's agent harness from scratch: AGENTS.md as th
 license: MIT
 compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # Harness: set up a repository for agents

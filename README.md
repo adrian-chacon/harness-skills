@@ -51,13 +51,25 @@ scripts/check-harness.mjs    the check
 
 ## Install
 
-With the [skills CLI](https://github.com/vercel-labs/skills), for any supported agent:
+**Claude Code, as a plugin:**
+
+```
+/plugin marketplace add adrian-chacon/harness-skills
+```
+
+```
+/plugin install harness@harness-skills
+```
+
+On Claude Code 2.1.275 or later, one step does both: `/plugin install harness --marketplace adrian-chacon/harness-skills`. The skills appear as `harness:harness`, `harness:harness-area`, `harness:harness-catchup`, `harness:harness-audit` and `harness:harness-check`.
+
+**Any agent, with the [skills CLI](https://github.com/vercel-labs/skills):**
 
 ```bash
 npx skills add adrian-chacon/harness-skills
 ```
 
-By hand, for Claude Code:
+**By hand, for Claude Code:**
 
 ```bash
 git clone https://github.com/adrian-chacon/harness-skills

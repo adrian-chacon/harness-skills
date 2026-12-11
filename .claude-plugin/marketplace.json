@@ -1,0 +1,21 @@
+{
+  "name": "harness-skills",
+  "metadata": {
+    "description": "Skills that set up a repository for coding agents and keep its rules, guides and specs honest."
+  },
+  "owner": {
+    "name": "Adrián Chacón"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "description": "Set up a repository so any coding agent can work in it, and keep that setup honest: AGENTS.md, per-area guides, specs, a check script and a read-only audit.",
+      "author": {
+        "name": "Adrián Chacón"
+      },
+      "source": "./",
+      "category": "development",
+      "homepage": "https://github.com/adrian-chacon/harness-skills"
+    }
+  ]
+}
