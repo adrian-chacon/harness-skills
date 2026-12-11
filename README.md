@@ -2,6 +2,8 @@
 
 Five agent skills that set up a repository so any coding agent can work in it, and keep that setup honest as the code grows.
 
+By [Adrián Chacón](https://adrianchacon.com). MIT licensed.
+
 A *harness* is what an agent reads before touching a repo: one file of rules, a short guide per area of code, a spec per area that says how it works today, and a check script that fails when those drift apart.
 
 The idea behind all of them: **a harness is filled only from what the owner said and what is already built.** What nobody decided is written "TBD". What was read off the code is marked "(inferred)" until the owner confirms it. Nothing is made up.
@@ -76,6 +78,10 @@ node scripts/validate.mjs
 ```
 
 It checks the portable `SKILL.md` format, that every cited asset exists, and that templates and scripts shared by two skills are identical. Test cases live in `evals/`.
+
+## Author
+
+Created by [Adrián Chacón](https://adrianchacon.com).
 
 ## License
 
