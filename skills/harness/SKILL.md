@@ -4,7 +4,7 @@ description: "Sets up a repository's agent harness from scratch: AGENTS.md as th
 license: MIT
 compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Harness: set up a repository for agents
@@ -20,7 +20,8 @@ A made-up spec is worse than an empty one: the next agent reads it as truth and 
 - What nobody decided is written literally **"TBD"**. Do not complete it with the stack's usual choice, with best practices, or with what the owner "surely" wants.
 - What you deduce from reading the repo, and the owner did not confirm, ends with **"(inferred)"**. A command nobody gave you and you did not see run is an inference too.
 - Use exactly those two markers, not a synonym ("proposal", "not measured", "pending"): the check only recognises them.
-- A spec carrying either marker stays `status: draft`. The check rejects a `current` spec that has them.
+- Do not copy into a guide or spec a value that lives in code (numbers, ranges, limits, lists, versions): name the file or constant that holds it. A copied value is true only until the next edit.
+- A spec carrying either marker stays `status: draft`. The check rejects a `current` spec that has them, and only the owner moves a spec to `current`.
 - When unsure whether to write something or leave it "TBD", leave it "TBD" and tell the owner in the report.
 
 Nothing in the harness belongs to any particular project: names, stack, commands, environments and areas come from the owner's answers and from the repo.
@@ -45,7 +46,7 @@ These seven. If the request already answers one, do not ask it again. "I don't k
 3. **Environments:** which exist (local, staging, production), which branch feeds each and how it is published.
 4. **Who approves what:** push, PR, merge and deploy.
 5. **Language** of the repo content and of replies.
-6. **Areas that already exist** (with code). Planned ones do not count yet.
+6. **Areas that already exist** (with code), and which of them are still being prototyped. Planned ones do not count yet.
 7. **Canary:** whether every reply should start with a fixed word (it reveals when the agent has lost its instructions), and which word. With no answer, leave the canary out and mention it in the report.
 
 ## 3. Generate the minimum

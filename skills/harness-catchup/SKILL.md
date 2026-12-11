@@ -4,7 +4,7 @@ description: "Repairs the harness of a repo that already has code: finds folders
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (AGENTS.md and scripts/check-harness.mjs)."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Harness: catch up a repo that already has code
@@ -20,7 +20,9 @@ If the repo has no `AGENTS.md` or no `scripts/check-harness.mjs`, it has no harn
 - What nobody decided is written **"TBD"**.
 - What you deduce from the code, and the owner did not confirm, ends with **"(inferred)"**. This includes behaviour, invariants, and commands: a command nobody gave you and you did not see run is an inference.
 - Use exactly those two markers, not a synonym ("proposal", "not measured", "pending"): the check only recognises them.
-- A spec carrying either marker stays `status: draft`. It moves to `current` only when no marker is left.
+- Do not copy into a guide or spec a value that lives in code (numbers, ranges, limits, lists, versions): name the file or constant that holds it. A copied value is true only until the next edit.
+- A spec carrying either marker stays `status: draft`. Only the owner moves it to `current`; propose it when no marker is left.
+- An invariant is written only after searching the code for a counterexample. If the code already breaks it, it is not an invariant: report the conflict to the owner and write nothing. Each invariant ends with how it is checked: "(enforced by `path/to/test-or-lint`)" or "(not enforced)". In Spanish: «(lo hace cumplir `ruta`)» or «(sin comprobación automática)». The marker goes on the invariants of the spec; a line can carry it together with "(inferred)".
 - Code says what it does, not whether that is what was wanted. Do not turn an inference into a decision on your own, even when the code looks clear.
 
 Write in the repo's language (see `AGENTS.md` → "Language"), markers included (Spanish: «Por decidir», «(inferido)»). File names, front-matter keys and their values (`draft`, `current`) stay in English.
@@ -38,8 +40,10 @@ Write in the repo's language (see `AGENTS.md` → "Language"), markers included 
 
 For every existing guide and spec, check its concrete claims against the code: file paths, names, behaviours, numbers. Then:
 
-- **Invariants:** check each one by searching the code for a counterexample. If the code breaks a written rule, do not rewrite either side: either the rule or the code is wrong, and that is the owner's call. Report it as a conflict.
-- **False or stale:** rewrite the line to what the code does today, ending with "(inferred)", and move the spec back to `status: draft`.
+- **Invariants:** check each one by searching the code for a counterexample. If the code breaks a written rule, leave the written line exactly as it is and do not touch the code: either the rule or the code is wrong, and that is the owner's call. Report it as a conflict.
+- **False or stale:** rewrite the line to what the code does today, ending with "(inferred)", and move the spec back to `status: draft`. If the line stated a value that lives in code, replace the value with a pointer to the file or constant instead of writing the new value.
+- **Copied values that are still true:** replace them with a pointer too; they are the next lines to go false.
+- **Invariants with no check marker:** add "(enforced by `path`)" if a test or lint rule covers it, otherwise "(not enforced)".
 - **"TBD" that the code already settled:** replace it with what the code does, ending with "(inferred)".
 - **Commands in `AGENTS.md`:** confirm each exists where it says (manifest, Makefile, scripts). Fix or remove the ones that do not.
 - **Guide globs:** a `paths:` glob that no longer matches the area's files is corrected.
@@ -47,8 +51,9 @@ For every existing guide and spec, check its concrete claims against the code: f
 
 ## Deliver
 
-1. Run `node scripts/check-harness.mjs`. It must exit 0. If it fails, fix the documents, not the check.
-2. Report: guides and specs created; lines corrected, each as "was → is"; conflicts between a written rule and the code; folders declared guide-less and why; the check command with its exit code.
-3. Hand the owner the inferred items as yes/no questions, five at most per batch, highest consequence first. What they confirm loses its marker.
+1. Re-read every document you wrote or changed and check against the code each invariant, command and value it still states.
+2. Run `node scripts/check-harness.mjs`. It must exit 0. If it fails, fix the documents, not the check.
+3. Report: guides and specs created; lines corrected, each as "was → is"; conflicts between a written rule and the code; folders declared guide-less and why; the check command with its exit code.
+4. Hand the owner the inferred items as yes/no questions, five at most per batch, highest consequence first. What they confirm loses its marker.
 
 Do not commit or push unless asked.

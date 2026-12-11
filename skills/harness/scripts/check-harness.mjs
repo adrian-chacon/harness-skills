@@ -23,6 +23,8 @@ const NOT_AN_AREA = new Set(['docs', 'scripts', 'test', 'tests', '__tests__', 's
 const ALWAYS_VALID = ['.claude/rules/', 'docs/specs/', 'docs/pending/']
 // "Nobody decided this yet" and "I read this off the code" markers, in English and Spanish,
 // plus the synonyms people reach for instead. A spec marked current cannot carry them.
+// How an invariant says it is checked, in English and Spanish.
+const CHECKED = /\(enforced by [^)]+\)|\(not enforced\)|\(lo hace cumplir [^)]+\)|\(sin comprobaci[oó]n autom[aá]tica\)/i
 const UNCONFIRMED =
   /\bTBD\b|\bto be decided\b|\bundecided\b|\(inferred\)|por decidir|sin decidir|sin definir|\(inferido\)/i
 
@@ -202,6 +204,12 @@ export function check(root) {
       problems.push(`${spec}: "status: ${fm.status}" is not valid. Use "draft" (something is still undecided or unconfirmed) or "current".`) // prettier-ignore
     if (fm.status === 'current' && UNCONFIRMED.test(text.replace(/^---[\s\S]*?---/, '')))
       problems.push(`${spec}: marked "current" but it has undecided or inferred parts. Settle them with the owner or go back to "status: draft".`) // prettier-ignore
+    if (fm.status === 'current') {
+      const section = /^##\s+(?:Invariants|Invariantes)\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/im.exec(text)
+      const loose = section ? section[1].split(/\r?\n/).filter((l) => /^\s*[-*]\s/.test(l) && !CHECKED.test(l) && !/none identified|ninguno identificado/i.test(l)) : [] // prettier-ignore
+      if (loose.length)
+        problems.push(`${spec}: marked "current" but ${loose.length} invariant(s) do not say how they are checked. End each with "(enforced by \`path\`)" or "(not enforced)", or go back to "status: draft".`) // prettier-ignore
+    }
     if (lines(text) > LIMITS.spec)
       problems.push(`${spec}: ${lines(text)} lines, limit ${LIMITS.spec}. Split the spec or remove history.`) // prettier-ignore
     if (!agents.includes(spec))

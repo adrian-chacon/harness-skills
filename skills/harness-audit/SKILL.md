@@ -4,7 +4,7 @@ description: "Measures how well a repository supports a coding agent and reports
 license: MIT
 compatibility: "Requires Node.js 18+. Uses git history when the repository has it; works without it."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Harness: audit
@@ -41,6 +41,8 @@ The script counts. It cannot tell whether a sentence is true. For that, read cod
 - every number, range, limit and version;
 - every command;
 - and 5 other concrete claims (file paths, names, behaviours), 10 if the document is over 100 lines.
+
+While reading, also note every value copied from code that is true today (it is the next line to go false) and every invariant with no check marker ("(enforced by …)" or "(not enforced)"). They are not false: they go under "Do next", as work for `harness-catchup`.
 
 Invariants and numbers are checked in full because that is where a document goes wrong without anyone noticing. Start with documents whose areas have `commitsSinceSpecReview` above zero. Record each claim as **true**, **false**, or **not checkable** from the repo (external services, account settings); not-checkable claims are counted apart and never make a grade worse. A document that covers several areas is checked once and its result applies to all of them.
 

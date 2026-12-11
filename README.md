@@ -16,6 +16,17 @@ The idea behind all of them: **a harness is filled only from what the owner said
 | `harness-audit` | You want to know how blind an agent is in a repo, with or without a harness | Reports areas without a guide, how much code an agent must read to learn them, written claims that no longer match the code, and rules that live only in comments. Changes nothing |
 | `harness-check` | Before delivering, or when the check fails | Runs the check and explains each problem, changing nothing |
 
+## How it stays true
+
+Documents written by the same agent that writes the code go wrong in a predictable way: they are false from the moment they are written, not months later. So the skills follow four rules.
+
+- A guide or spec never copies a value that lives in code. It names the file or constant.
+- An invariant is written only after searching the code for a counterexample, and it says how it is checked: by a test or lint rule, or not at all.
+- Whoever writes a document checks it against the code before delivering, and only the owner marks a spec `current`.
+- An area still being prototyped gets a short guide and almost no spec, until it settles.
+
+A harness pays off most on code that has taken shape. On a new repo where the design changes daily, keep it small.
+
 ## What ends up in your repo
 
 ```

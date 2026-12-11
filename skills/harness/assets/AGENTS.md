@@ -51,10 +51,12 @@ Single source of rules for any agent working in this repo. `CLAUDE.md` imports t
 ## How this harness grows
 
 - **New area:** the change that builds an area for the first time also creates its guide in `.claude/rules/`, its spec in `docs/specs/` and its row in the table below.
-- **Spec:** says how the area works today. The change that alters behaviour updates the spec. No history: no dates, no "it used to".
+- **Spec:** says how the area works today, and points to the code for values (numbers, limits, lists) instead of copying them. The change that alters behaviour updates the spec. No history: no dates, no "it used to".
+- **Writing a guide or spec:** before delivering, check against the code every invariant, command and value the document states. Only the owner marks a spec `current`.
 - **Decision made:** it replaces its "TBD" in the same change. A spec moves to `status: current` when nothing in it is undecided or inferred.
-- **Invariant that cost a failure:** it moves up to the area guide, in one line. In the spec alone, nobody reads it in time.
+- **Invariant:** it ends with how it is checked, "(enforced by `path`)" or "(not enforced)". One that cost a failure becomes a test or a lint rule, and moves up to the area guide in one line.
 - **Environment friction that cost a round:** it is recorded under "Commands".
+- **Before each release to production:** run `node scripts/check-harness.mjs --audit` (or the harness-audit skill) and look at the red areas.
 - A rule lives in one place: here if it applies to every task, in the guide if it belongs to one area.
 
 ## Area guides

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Guides and specs point to the code for values instead of copying them.
+- Every invariant says how it is checked; the check rejects a `current` spec with an invariant that does not.
+- Writing a guide or spec ends with checking it against the code. Only the owner marks a spec `current`.
+- An area still being prototyped gets a short guide and a minimal spec.
+- The generated `AGENTS.md` asks for an audit before each release to production.
+
 ## 1.1.0
 
 - New skill `harness-audit`: a read-only report on how well a repo supports an agent, with or without a harness.
