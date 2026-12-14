@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- `harness` migrates a repo that already has agent instructions: inventory first, every claim checked against the code, operational knowledge kept in full, nothing dropped without the owner seeing it.
+- The check fails when a file still mentions an instruction file that was deleted.
+- `harness-audit` reports what a migration lost, and reads every spec a guide cites.
+
 ## 1.2.2
 
 - `harness` finishes the job on a repo that already has code: it writes the guide and spec of every area itself instead of handing over to another skill.

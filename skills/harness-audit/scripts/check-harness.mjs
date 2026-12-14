@@ -142,6 +142,9 @@ export function areasWithoutGuide(files, ruleGlobs, exempt) {
   return missing.sort((a, b) => a.area.localeCompare(b.area))
 }
 
+// Root-level instruction files a harness replaces. A mention of one that was deleted is a dead pointer.
+const REPLACED = /^(AGENT\.md|CLAUDE\.md|GEMINI\.md|\.cursorrules|\.windsurfrules)$/
+
 export function check(root) {
   const problems = []
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
@@ -238,7 +241,27 @@ export function check(root) {
     }
   }
 
-  // 5. Every folder with code has a guide (or is exempt on purpose).
+  // 5. Nobody still points at an instruction file that the harness replaced.
+  const gone = spawnSync('git', ['log', '--diff-filter=D', '--name-only', '--format='], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }) // prettier-ignore
+  const removed = [...new Set((gone.status === 0 ? gone.stdout : '').split('\n'))].filter((f) => REPLACED.test(f) && !exists(f)) // prettier-ignore
+  if (removed.length) {
+    const res = removed.map((f) => [f, new RegExp(`(^|[^A-Za-z0-9_./-])${f.replace(/[.]/g, '\\.')}(?![A-Za-z0-9_-])`)]) // prettier-ignore
+    for (const f of files) {
+      if (!(CODE.test(f) || /\.(md|mdx|txt|ya?ml|json|toml)$/.test(f)) || f.startsWith('docs/pending/')) continue
+      let text = ''
+      try {
+        if (fs.statSync(path.join(root, f)).size > 500_000) continue
+        text = read(f)
+      } catch {
+        continue
+      }
+      for (const [name, re] of res)
+        if (re.test(text))
+          problems.push(`${f}: mentions "${name}", an instruction file that was deleted. Repoint it to AGENTS.md, the area guide or the spec that holds that knowledge now.`) // prettier-ignore
+    }
+  }
+
+  // 6. Every folder with code has a guide (or is exempt on purpose).
   const exempt = [...agents.matchAll(/<!--\s*harness:no-guide\s+([^>]*?)\s*-->/g)].flatMap((m) => m[1].split(/\s+/)) // prettier-ignore
   const missing = areasWithoutGuide(files, ruleGlobs, exempt)
   for (const { area, files: n } of missing)
@@ -277,8 +300,8 @@ export function audit(root) {
     .map((f) => {
       const text = read(f)
       const fm = frontmatter(text)
-      const spec = (/docs\/specs\/[A-Za-z0-9_-]+\.md/.exec(text) || [])[0] || null
-      return { path: f, lines: lines(text), globs: fm && Array.isArray(fm.paths) ? fm.paths : [], spec }
+      const specs = [...new Set(text.match(/docs\/specs\/[A-Za-z0-9_-]+\.md/g) || [])]
+      return { path: f, lines: lines(text), globs: fm && Array.isArray(fm.paths) ? fm.paths : [], specs }
     })
   const specInfo = (spec) => {
     if (!spec || !files.includes(spec)) return null
@@ -303,7 +326,7 @@ export function audit(root) {
   for (const [area, list] of byArea) {
     const codeLines = list.reduce((n, f) => n + lines(read(f)), 0)
     const guides = rules.filter((r) => r.globs.some((g) => matching(g, list).length > 0))
-    const areaSpecs = [...new Set(guides.map((r) => r.spec).filter(Boolean))].map(specInfo).filter(Boolean)
+    const areaSpecs = [...new Set(guides.flatMap((r) => r.specs))].map(specInfo).filter(Boolean)
     const docLines = guides.reduce((n, r) => n + r.lines, 0) + areaSpecs.reduce((n, s) => n + s.lines, 0)
     const oldestReview = areaSpecs.map((s) => s.reviewed).filter(Boolean).sort()[0] || null
     const entry = {

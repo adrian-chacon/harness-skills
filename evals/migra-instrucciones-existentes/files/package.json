@@ -1,0 +1,9 @@
+{
+  "name": "estudio-lumen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node --check src/form/enviar.js"
+  }
+}

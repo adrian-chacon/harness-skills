@@ -4,7 +4,7 @@ description: "Writes the guide and the spec for an area of code that was just bu
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (AGENTS.md and scripts/check-harness.mjs)."
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # Harness: document a newly built area

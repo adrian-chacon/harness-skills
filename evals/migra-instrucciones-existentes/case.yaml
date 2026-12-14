@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: migra-instrucciones-existentes
+expected_outcome: |
+  El CLAUDE.md viejo pasa al harness sin perder conocimiento operativo: las constantes del mailer, el diagnóstico y el DNS quedan en un documento; la afirmación que el código contradice no pasa como hecho; los pendientes van a docs/pending; el comentario del código que apuntaba al archivo viejo se corrige; la respuesta dice qué se descartó y por qué; la barrera en verde.
+context:
+  scaffold_script: place-files.sh

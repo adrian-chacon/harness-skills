@@ -26,6 +26,7 @@ Documents written by the same agent that writes the code go wrong in a predictab
 - An invariant is written only after searching the code for a counterexample, and it says how it is checked: by a test or lint rule, or not at all.
 - Whoever writes a document checks it against the code before delivering, and only the owner marks a spec `current`.
 - An area still being prototyped gets a short guide and almost no spec, until it settles.
+- A repo that already has agent instructions is migrated with an inventory: each old item gets a destination or an explicit reason for being dropped, and the owner sees the list before anything is deleted.
 
 A harness pays off most on code that has taken shape. On a new repo where the design changes daily, keep it small.
 

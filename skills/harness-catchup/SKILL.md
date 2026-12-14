@@ -4,7 +4,7 @@ description: "Repairs the harness of a repo that already has code: finds folders
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (AGENTS.md and scripts/check-harness.mjs)."
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # Harness: catch up a repo that already has code

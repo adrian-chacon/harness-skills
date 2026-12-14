@@ -4,7 +4,7 @@ description: "Sets up a repository's agent harness from scratch: AGENTS.md as th
 license: MIT
 compatibility: "Requires Node.js 18+ and git in the repository. Per-area guides in .claude/rules/ load by path in Claude Code; other agents read them from the table in AGENTS.md."
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # Harness: set up a repository for agents
@@ -30,8 +30,19 @@ Nothing in the harness belongs to any particular project: names, stack, commands
 
 ## Before starting
 
-- If `AGENTS.md` or `CLAUDE.md` already exists in another format, do not overwrite it: show what you would keep, what you would move and where, and wait for the OK.
+- If the repo already has agent instructions in another format (`CLAUDE.md`, `AGENT.md`, `AGENTS.md`, Cursor or Copilot rules), this is a migration: follow "Migrating existing instructions" below before generating anything.
 - If `scripts/check-harness.mjs` already exists, the repo has a harness: this skill has nothing to create. Use `harness-area`, `harness-catchup` or `harness-check`.
+
+## Migrating existing instructions
+
+Old instruction files hold what nobody will remember to ask for: how to diagnose a failure, which settings live outside the repo, traps that cost someone a day. A migration that summarises them loses exactly that. So:
+
+1. **Inventory before writing.** Read every existing instruction file in full and list each distinct item: rule, trap, command, decision, external setting, diagnostic step, pending task. Give each one a destination: `AGENTS.md`, an area guide, a spec, `docs/pending/`, or "dropped" with its reason (history, a duplicate of what the code states, or obsolete, and obsolete means you checked the code).
+2. **Old documents are evidence, not the owner's word.** Check each claim you carry over against the code. Confirmed: write it plainly. Contradicted by the code: do not carry it; report it as a conflict. Not confirmed and not contradicted: carry it with "(inferred)". A migrated harness with no "(inferred)" at all means this step was skipped.
+3. **Knowledge that lives nowhere in the code is kept in full**: settings of external services (DNS records, account and container names), the constants a config file must define, how to diagnose and verify something by hand, what to check after a deploy. It goes in `docs/specs/operations.md` (same front matter as any spec). The rule against copying values does not apply here: these values have no file to point to. Secrets are never written; say where they live.
+4. **Traps explained only in the old file or in a code comment** go to the guide of their area, one line each.
+5. **Show the owner the inventory**, the dropped items first, and wait for the OK before replacing or deleting an old file.
+6. **After replacing**, search the whole repo for mentions of the files you removed or rewrote (comments, docs, tests, scripts), section references included, and repoint each one. The check fails on mentions of a deleted file; a reference to a section that no longer exists it cannot see.
 
 ## 1. Look before asking
 

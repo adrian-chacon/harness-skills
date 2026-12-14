@@ -4,7 +4,7 @@ description: "Runs the harness check of the current repo and explains each probl
 license: MIT
 compatibility: "Requires Node.js 18+ and git, and a repository already set up with the harness skill (scripts/check-harness.mjs)."
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # Harness: run the check
@@ -31,6 +31,7 @@ For each problem, say in plain language what it means and how to fix it, in the 
 | Spec: marked `current` with undecided or inferred parts | It claims to be settled while saying it is not | Settle those lines with the owner, or set `status: draft` |
 | Spec: marked `current` with an invariant that does not say how it is checked | Nobody can tell whether the rule is guarded by a test or only by hope | End each invariant with "(enforced by `path`)" or "(not enforced)", or set `status: draft` |
 | Cites a path that does not exist / an absolute path | The document points nowhere, or only works on one machine | Correct the path; make it relative to the repo root |
+| Mentions an instruction file that was deleted | A comment or document still sends the reader to a file the harness replaced | Repoint it to `AGENTS.md`, the area guide or the spec that holds that knowledge now |
 | Has code and no guide covers it | An area was built without its guide and spec | Write them (`harness-area` skill), or declare the folder with `<!-- harness:no-guide path/ -->` in `AGENTS.md` |
 
 A clean check means the harness is well-formed. It does not mean what is written is true. To measure that without changing anything, use `harness-audit`; to repair it, `harness-catchup`.

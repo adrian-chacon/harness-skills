@@ -4,7 +4,7 @@ description: "Measures how well a repository supports a coding agent and reports
 license: MIT
 compatibility: "Requires Node.js 18+. Uses git history when the repository has it; works without it."
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
 ---
 
 # Harness: audit
@@ -47,6 +47,8 @@ While reading, also note every value copied from code that is true today (it is 
 Invariants and numbers are checked in full because that is where a document goes wrong without anyone noticing. Start with documents whose areas have `commitsSinceSpecReview` above zero. Record each claim as **true**, **false**, or **not checkable** from the repo (external services, account settings); not-checkable claims are counted apart and never make a grade worse. A document that covers several areas is checked once and its result applies to all of them.
 
 **Rules that are not written.** In every area, with or without a guide, look in code and tests for rules an agent would need and no document states: comments that say must, never, always, do not, only, careful (and their equivalents in the repo's language), assertions that guard an invariant, test names that describe a rule. Up to 5 per area, the ones whose violation would break something.
+
+**Knowledge lost in a migration.** If git history shows instruction files that the harness replaced (the script reports mentions of them as problems, and `git log --diff-filter=D --name-only` lists them), read their last version with `git show <commit>^:<file>` and list what an agent needs from them that is in no current document. Report it under its own heading, most consequential first.
 
 **Folders the script did not list.** If a folder clearly holds part of the product and is missing from `areas[]`, say so in the report instead of ignoring it.
 
@@ -96,6 +98,9 @@ In the owner's language, in this order. Keep it to one screen; detail goes under
 
 ## What is false
 <document: claim → what the code shows (file:line). Omit the section if none.>
+
+## Lost in the migration
+<what the replaced instruction files said that no current document says: item, where it was, whether the code confirms it. Omit if none or if nothing was migrated.>
 
 ## Rules that live only in the code
 <area: the rule (file:line). Omit if none.>
